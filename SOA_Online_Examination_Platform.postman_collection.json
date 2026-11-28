@@ -1,0 +1,1896 @@
+{
+	"info": {
+		"_postman_id": "9d7e52a8-124e-4f3b-8219-c09e3dfb51c8",
+		"name": "SOA Distributed Online Examination Platform",
+		"description": "Complete Postman Collection covering all 9 microservices via API Gateway (Port 8080), Spring Cloud LoadBalancer, Eureka Discovery (Port 8761), Robust JWT Authentication, and 100% CRUD Operations.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01. Authentication & Security (auth-service)",
+			"item": [
+				{
+					"name": "01. Admin Login (Pre-seeded)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.token) {",
+									"    pm.environment.set(\"admin_token\", jsonData.data.token);",
+									"    pm.environment.set(\"token\", jsonData.data.token);",
+									"    if (jsonData.data.refreshToken) {",
+									"        pm.environment.set(\"refresh_token\", jsonData.data.refreshToken);",
+									"    }",
+									"    console.log(\"Admin Token & Refresh Token saved successfully!\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"admin@soa.com\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/login",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login as Administrator to obtain Admin JWT access token and refresh token."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Register Student",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"Rahul Sharma\",\n    \"collegeId\": \"STU2026_01\",\n    \"collegeEmail\": \"rahul.sharma@soa.edu\",\n    \"password\": \"Password@123\",\n    \"department\": \"Computer Science\",\n    \"year\": 3,\n    \"section\": \"A\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/register",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new student account (Status transitions to PENDING approval)."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Student Login (Demo Student)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.token) {",
+									"    pm.environment.set(\"student_token\", jsonData.data.token);",
+									"    pm.environment.set(\"token\", jsonData.data.token);",
+									"    pm.environment.set(\"student_id\", jsonData.data.id);",
+									"    if (jsonData.data.refreshToken) {",
+									"        pm.environment.set(\"refresh_token\", jsonData.data.refreshToken);",
+									"    }",
+									"    console.log(\"Student Token and Student ID saved successfully!\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"student@soa.com\",\n    \"password\": \"student123\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/login",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login as Active Demo Student."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Refresh JWT Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.token) {",
+									"    pm.environment.set(\"token\", jsonData.data.token);",
+									"    pm.environment.set(\"refresh_token\", jsonData.data.refreshToken);",
+									"    pm.expect(jsonData.success).to.be.true;",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/refresh",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"refresh"
+							]
+						},
+						"description": "Exchanges an active refresh token for a newly signed JWT access token."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Validate JWT Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.expect(jsonData.success).to.be.true;",
+									"pm.expect(jsonData.data.valid).to.be.true;"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/validate",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"validate"
+							]
+						},
+						"description": "Validates the current token signature, claims, and remaining expiration."
+					},
+					"response": []
+				},
+				{
+					"name": "06. Get Current User (Auth Profile)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/me",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"me"
+							]
+						},
+						"description": "Returns verified user profile for authenticated session."
+					},
+					"response": []
+				},
+				{
+					"name": "07. Change Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"oldPassword\": \"student123\",\n    \"newPassword\": \"student123\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/change-password",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"change-password"
+							]
+						},
+						"description": "Changes user password with BCrypt verification."
+					},
+					"response": []
+				},
+				{
+					"name": "08. Security Test - Missing Token (Expect 401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/me",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"me"
+							]
+						},
+						"description": "Demonstrates Gateway blocking unauthenticated access."
+					},
+					"response": []
+				},
+				{
+					"name": "09. Security Test - Malformed Token (Expect 401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid.jwt.signature"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/me",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"me"
+							]
+						},
+						"description": "Demonstrates Gateway blocking malformed tokens."
+					},
+					"response": []
+				},
+				{
+					"name": "10. Security Test - RBAC Student Accessing Admin Route (Expect 403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/registrations/pending",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"registrations",
+								"pending"
+							]
+						},
+						"description": "Demonstrates Gateway Role-Based Access Control: Student token rejected from admin routes."
+					},
+					"response": []
+				},
+				{
+					"name": "11. User Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/auth/logout",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Invalidates authentication session."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02. Student Service (student-service)",
+			"item": [
+				{
+					"name": "01. Get Pending Registrations [Admin] [GET]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.length > 0) {",
+									"    pm.environment.set(\"pending_student_id\", jsonData.data[0].id);",
+									"    console.log(\"Captured pending student ID: \" + jsonData.data[0].id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/registrations/pending",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"registrations",
+								"pending"
+							]
+						},
+						"description": "Fetch all students waiting for admin verification."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Approve Student Registration [Admin] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/registrations/{{pending_student_id}}/approve",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"registrations",
+								"{{pending_student_id}}",
+								"approve"
+							]
+						},
+						"description": "Approve a student registration."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Get All Students [Admin] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students"
+							]
+						},
+						"description": "Read all student profiles in the platform."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Get Student by ID [Admin] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/{{student_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"{{student_id}}"
+							]
+						},
+						"description": "Read single student by identifier."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Get My Profile [Student] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/me",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"me"
+							]
+						},
+						"description": "Student accesses own profile."
+					},
+					"response": []
+				},
+				{
+					"name": "06. Update My Profile [Student] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"department\": \"Information Technology\",\n    \"year\": 4,\n    \"section\": \"B\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/me",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"me"
+							]
+						},
+						"description": "Student updates their own academic profile."
+					},
+					"response": []
+				},
+				{
+					"name": "07. Update Student Record [Admin] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"Rahul Sharma (Updated)\",\n    \"department\": \"Computer Science\",\n    \"status\": \"ACTIVE\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/{{student_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"{{student_id}}"
+							]
+						},
+						"description": "Admin updates a student record."
+					},
+					"response": []
+				},
+				{
+					"name": "08. Reject Student Registration [Admin] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reason\": \"Invalid college ID or document\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/registrations/{{pending_student_id}}/reject",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"registrations",
+								"{{pending_student_id}}",
+								"reject"
+							]
+						},
+						"description": "Admin rejects a pending registration with a reason."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03. Exam Service (exam-service)",
+			"item": [
+				{
+					"name": "01. Create Exam [Admin] [POST]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.environment.set(\"exam_id\", jsonData.data.id);",
+									"    console.log(\"Captured exam_id: \" + jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Distributed Systems Mid-Term 2026\",\n    \"description\": \"Comprehensive examination on SOA, Microservices, and Cloud Computing\",\n    \"subject\": \"Distributed Systems\",\n    \"course\": \"B.Tech CSE\",\n    \"durationMinutes\": 60,\n    \"totalMarks\": 100.0,\n    \"passingMarks\": 40.0,\n    \"questionCount\": 2,\n    \"evaluationMode\": \"AUTOMATIC\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams"
+							]
+						},
+						"description": "Create a new exam (Admin only)."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Add Question 1 (MCQ) [Admin] [POST]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.environment.set(\"question_id\", jsonData.data.id);",
+									"    console.log(\"Captured question_id: \" + jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"questionText\": \"What architectural pattern decouples services via a service registry?\",\n    \"type\": \"MCQ\",\n    \"options\": [\n        \"Monolithic Architecture\",\n        \"Service-Oriented Architecture (SOA)\",\n        \"Peer-to-Peer Protocol\",\n        \"Single Page App\"\n    ],\n    \"correctAnswer\": \"Service-Oriented Architecture (SOA)\",\n    \"marks\": 50,\n    \"negativeMarks\": 0.0\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/questions",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"questions"
+							]
+						},
+						"description": "Add an MCQ question to the exam."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Add Question 2 (MCQ) [Admin] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"questionText\": \"Which Spring Cloud component acts as the service discovery server in Netflix OSS?\",\n    \"type\": \"MCQ\",\n    \"options\": [\n        \"Eureka\",\n        \"Zuul\",\n        \"Hystrix\",\n        \"Ribbon\"\n    ],\n    \"correctAnswer\": \"Eureka\",\n    \"marks\": 50,\n    \"negativeMarks\": 0.0\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/questions",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"questions"
+							]
+						},
+						"description": "Add a second question to the exam."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Get All Exams [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams"
+							]
+						},
+						"description": "Fetch all exams."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Get Exam Details by ID [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}"
+							]
+						},
+						"description": "Fetch specific exam metadata."
+					},
+					"response": []
+				},
+				{
+					"name": "06. Update Exam Details [Admin] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Distributed Systems Final Exam 2026 (Updated)\",\n    \"durationMinutes\": 90,\n    \"passingMarks\": 45.0\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}"
+							]
+						},
+						"description": "Update existing exam configuration (Admin only)."
+					},
+					"response": []
+				},
+				{
+					"name": "07. Get Single Question by ID [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/questions/{{question_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"questions",
+								"{{question_id}}"
+							]
+						},
+						"description": "Read single question."
+					},
+					"response": []
+				},
+				{
+					"name": "08. Update Question [Admin] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"questionText\": \"What architectural pattern decouples services via a service registry? (Updated)\",\n    \"marks\": 50\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/questions/{{question_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"questions",
+								"{{question_id}}"
+							]
+						},
+						"description": "Update question details (Admin only)."
+					},
+					"response": []
+				},
+				{
+					"name": "09. Publish Exam [Admin] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/publish",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"publish"
+							]
+						},
+						"description": "Publish exam making it active for students."
+					},
+					"response": []
+				},
+				{
+					"name": "10. Get Questions for Exam [Student View - Answers Hidden] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/{{exam_id}}/questions",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"{{exam_id}}",
+								"questions"
+							]
+						},
+						"description": "Student views exam questions (correct answers are automatically stripped)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04. Submission Service (submission-service)",
+			"item": [
+				{
+					"name": "01. Start Exam Attempt [Student] [POST]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.environment.set(\"attempt_id\", jsonData.data.id);",
+									"    console.log(\"Captured attempt_id: \" + jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/exams/{{exam_id}}/start?duration=60",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"exams",
+								"{{exam_id}}",
+								"start"
+							],
+							"query": [
+								{
+									"key": "duration",
+									"value": "60"
+								}
+							]
+						},
+						"description": "Start student exam attempt."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Save / Update Answer for Question [Student] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"answer\": \"Service-Oriented Architecture (SOA)\"\n}"
+						},
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/{{attempt_id}}/answers/{{question_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"{{attempt_id}}",
+								"answers",
+								"{{question_id}}"
+							]
+						},
+						"description": "Student saves or updates an answer to a question."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Get Attempt Details with Answers [Student] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/{{attempt_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"{{attempt_id}}"
+							]
+						},
+						"description": "Read live attempt status and saved answers."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Submit Exam Attempt [Student] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/{{attempt_id}}/submit",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"{{attempt_id}}",
+								"submit"
+							]
+						},
+						"description": "Submits exam and automatically triggers evaluation."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Get Attempts by Student [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/student/{{student_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"student",
+								"{{student_id}}"
+							]
+						},
+						"description": "Read all attempts completed by this student."
+					},
+					"response": []
+				},
+				{
+					"name": "06. Get Attempts by Exam [Admin] [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/submissions/exam/{{exam_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"submissions",
+								"exam",
+								"{{exam_id}}"
+							]
+						},
+						"description": "Admin reads all attempts for an exam."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "05. Evaluation Service (evaluation-service)",
+			"item": [
+				{
+					"name": "01. Trigger Evaluation for Attempt [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/evaluations/attempt/{{attempt_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"evaluations",
+								"attempt",
+								"{{attempt_id}}"
+							]
+						},
+						"description": "Triggers automated evaluation calculation and communicates with Result Service."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Get Evaluation by Attempt [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/evaluations/attempt/{{attempt_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"evaluations",
+								"attempt",
+								"{{attempt_id}}"
+							]
+						},
+						"description": "Fetch evaluation record."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "06. Result Service (result-service)",
+			"item": [
+				{
+					"name": "01. Get Student Results [GET]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.length > 0) {",
+									"    pm.environment.set(\"result_id\", jsonData.data[0].id);",
+									"    console.log(\"Captured result_id: \" + jsonData.data[0].id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/results/student/{{student_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"results",
+								"student",
+								"{{student_id}}"
+							]
+						},
+						"description": "Student views published results."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Get All Results [Admin] [GET]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.length > 0) {",
+									"    pm.environment.set(\"result_id\", jsonData.data[0].id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/results",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"results"
+							]
+						},
+						"description": "Admin views all student examination results."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Get Result by ID [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/results/{{result_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"results",
+								"{{result_id}}"
+							]
+						},
+						"description": "Read single result record."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Update Result Score / Remarks [Admin] [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/results/{{result_id}}?score=95.0&remarks=Excellent+performance",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"results",
+								"{{result_id}}"
+							],
+							"query": [
+								{
+									"key": "score",
+									"value": "95.0"
+								},
+								{
+									"key": "remarks",
+									"value": "Excellent performance"
+								}
+							]
+						},
+						"description": "Admin manually updates a student score or remarks."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Publish Result [Admin] [POST]",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/results/{{result_id}}/publish",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"results",
+								"{{result_id}}",
+								"publish"
+							]
+						},
+						"description": "Publishes result and automatically notifies the student via Feign call to notification-service."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "07. Notification Service (notification-service)",
+			"item": [
+				{
+					"name": "01. Send Notification [POST]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.environment.set(\"notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications?recipientId={{student_id}}&type=ALERT&title=Exam+Reminder&message=Please+be+ready+10+minutes+before+the+exam.",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "recipientId",
+									"value": "{{student_id}}"
+								},
+								{
+									"key": "type",
+									"value": "ALERT"
+								},
+								{
+									"key": "title",
+									"value": "Exam Reminder"
+								},
+								{
+									"key": "message",
+									"value": "Please be ready 10 minutes before the exam."
+								}
+							]
+						},
+						"description": "Broadcast an alert or notification."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Get My Notifications [Student] [GET]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.length > 0) {",
+									"    pm.environment.set(\"notification_id\", jsonData.data[0].id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/my",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"my"
+							]
+						},
+						"description": "Read all student notifications."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Get Notification by ID [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/{{notification_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"{{notification_id}}"
+							]
+						},
+						"description": "Read single notification by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Get Unread Count [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/unread-count",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"unread-count"
+							]
+						},
+						"description": "Returns count of unread notifications."
+					},
+					"response": []
+				},
+				{
+					"name": "05. Mark Notification as Read [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/{{notification_id}}/read",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"{{notification_id}}",
+								"read"
+							]
+						},
+						"description": "Mark notification as read."
+					},
+					"response": []
+				},
+				{
+					"name": "06. Mark All as Read [PUT]",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/read-all",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"read-all"
+							]
+						},
+						"description": "Mark all notifications as read for current user."
+					},
+					"response": []
+				},
+				{
+					"name": "07. Delete Notification [DELETE]",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/notifications/{{notification_id}}",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"notifications",
+								"{{notification_id}}"
+							]
+						},
+						"description": "Delete single notification record."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "08. Service Discovery (eureka-server)",
+			"item": [
+				{
+					"name": "01. Get Eureka Registered Applications [GET]",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{eureka_url}}/eureka/apps",
+							"host": [
+								"{{eureka_url}}"
+							],
+							"path": [
+								"eureka",
+								"apps"
+							]
+						},
+						"description": "Fetch live registered microservices from Netflix Eureka registry."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "09. Load Balancing Verification (Spring Cloud LoadBalancer)",
+			"item": [
+				{
+					"name": "01. Exam Service Load Balancing - Request 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var port = pm.response.headers.get(\"X-Served-By-Port\");",
+									"console.log(\"[Request 1] Handled by port: \" + port);",
+									"pm.environment.set(\"first_port\", port);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/info/instance",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"info",
+								"instance"
+							]
+						},
+						"description": "First request routed through API Gateway via lb://EXAM-SERVICE."
+					},
+					"response": []
+				},
+				{
+					"name": "02. Exam Service Load Balancing - Request 2 (Round Robin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var port = pm.response.headers.get(\"X-Served-By-Port\");",
+									"console.log(\"[Request 2] Handled by port: \" + port);",
+									"var firstPort = pm.environment.get(\"first_port\");",
+									"if (firstPort && firstPort !== port) {",
+									"    console.log(\"PASS: Load balancing confirmed across instances \" + firstPort + \" and \" + port);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/exams/info/instance",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"exams",
+								"info",
+								"instance"
+							]
+						},
+						"description": "Second request routed through API Gateway demonstrating client-side load balancing."
+					},
+					"response": []
+				},
+				{
+					"name": "03. Student Service Load Balancing - Request 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var port = pm.response.headers.get(\"X-Served-By-Port\");",
+									"console.log(\"[Student Service Request 1] Handled by port: \" + port);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/info/instance",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"info",
+								"instance"
+							]
+						},
+						"description": "Request routed through API Gateway via lb://STUDENT-SERVICE."
+					},
+					"response": []
+				},
+				{
+					"name": "04. Student Service Load Balancing - Request 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var port = pm.response.headers.get(\"X-Served-By-Port\");",
+									"console.log(\"[Student Service Request 2] Handled by port: \" + port);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/students/info/instance",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"students",
+								"info",
+								"instance"
+							]
+						},
+						"description": "Second request to student service demonstrating alternating load balancer routing."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

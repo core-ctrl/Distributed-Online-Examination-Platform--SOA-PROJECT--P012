@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  eureka-server:
+    build:
+      context: ./eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+    depends_on:
+      - eureka-server
+
+  auth-service:
+    build:
+      context: ./auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      - eureka-server
+
+  student-service:
+    build:
+      context: ./student-service
+    ports:
+      - "8082:8082"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server
+
+  exam-service:
+    build:
+      context: ./exam-service
+    ports:
+      - "8083:8083"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server
+
+  exam-service-replica:
+    build:
+      context: ./exam-service
+    ports:
+      - "8093:8083"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+      - SERVER_PORT=8093
+    depends_on:
+      - eureka-server
+
+  submission-service:
+    build:
+      context: ./submission-service
+    ports:
+      - "8084:8084"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server
+
+  evaluation-service:
+    build:
+      context: ./evaluation-service
+    ports:
+      - "8085:8085"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server
+
+  result-service:
+    build:
+      context: ./result-service
+    ports:
+      - "8086:8086"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server
+
+  notification-service:
+    build:
+      context: ./notification-service
+    ports:
+      - "8087:8087"
+    environment:
+      - EUREKA_SERVER_URL=http://eureka-server:8761/eureka
+      - MONGODB_URI=${MONGODB_URI}
+    depends_on:
+      - eureka-server

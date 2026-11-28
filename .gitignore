@@ -1,0 +1,36 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Maven / Java build outputs
+target/
+**/target/
+*.jar
+*.war
+*.class
+
+# Eclipse / IDE metadata
+.settings/
+**/.settings/
+.project
+**/.project
+.classpath
+**/.classpath
+.factorypath
+**/.factorypath
+.idea/
+*.iml
+
+# Node.js / Next.js frontend
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+out/
+tsconfig.tsbuildinfo
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

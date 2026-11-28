@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 40% 98%; /* #F6F8FC equivalent */
+    --foreground: 222 47% 11%; /* #172033 equivalent */
+
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 217 62% 20%; /* Deep Navy #172B4D */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 221 83% 53%; /* Secondary Blue #2563EB */
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%; /* #64748B Secondary Text */
+
+    --accent: 199 89% 48%; /* Bright Blue #38BDF8 */
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 72% 51%; /* Danger #DC2626 */
+    --destructive-foreground: 210 40% 98%;
+    
+    --success: 142 76% 36%; /* Success #16A34A */
+    --success-foreground: 210 40% 98%;
+    
+    --warning: 38 92% 50%; /* Warning #F59E0B */
+    --warning-foreground: 222 47% 11%;
+
+    --border: 214.3 31.8% 91.4%; /* Border #E2E8F0 */
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221 83% 53%; /* Focus ring matches secondary blue */
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-secondary/20 selection:text-secondary;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Custom Scrollbars - Light Theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5); /* slate-400 with opacity */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8); /* slate-500 */
+}
