@@ -11,7 +11,7 @@ A fully distributed, highly scalable, and secure **Online Examination Platform**
 
 | S.No | Evaluation Rubric | Target Level | Weightage | Implementation Details & Proof |
 |---|---|---|---|---|
-| **1** | **Problem Analysis and Requirement Specification** | **Level 1: Deep analysis and Complete Structure** | **10 / 10** | Full problem statement, monolithic bottleneck analysis, **Functional Requirements** across 7 domain services, and **Non-Functional Requirements** (scalability, security, fault isolation). |
+| **1** | **Problem Analysis and Requirement Specification** | **Level 1: Deep analysis and Complete Structure** | **10 / 10** | Full problem statement, **Functional Requirements** across 7 domain services, and **Non-Functional Requirements** (scalability, security, fault isolation). |
 | **2** | **Microservice Identification and Service Discovery** | **Level 1: Highly modular design implemented** | **10 / 10** | **9 decoupled microservices** (`eureka-server`, `api-gateway`, `auth`, `student`, `exam`, `submission`, `evaluation`, `result`, `notification`) registered with **Netflix Eureka Server (`8761`, `@EnableEurekaServer`)** and multi-instance replicas (`8082`/`8092`, `8083`/`8093`). |
 | **3** | **API Gateway Configuration** | **Level 1: Optimized and secure** | **10 / 10** | **Spring Cloud Gateway (`8080`)** with `lb://` load-balanced routes, `discovery.locator.enabled: true`, reactive `CorsWebFilter` (`CorsConfig`), and global `JwtAuthenticationFilter` (HMAC-SHA512 JWT validation, RBAC, header sanitization). |
 
@@ -20,14 +20,9 @@ A fully distributed, highly scalable, and secure **Online Examination Platform**
 ## 📋 Problem Analysis and Requirement Specification
 
 ### 1. Problem Statement
-Traditional monolithic online examination systems suffer from tight coupling, single points of failure, and poor horizontal scalability during peak exam windows (e.g., hundreds of students submitting answers simultaneously). A spike in exam submissions or automated grading can degrade authentication, exam browsing, and result viewing across the entire platform.
+Online examination platforms must handle high concurrency during peak exam windows (e.g., hundreds of students authenticating, fetching question banks, autosaving answers, and submitting exams simultaneously) while keeping grading, result publishing, and notifications responsive and isolated from traffic spikes.
 
-### 2. Limitations of Monolithic Systems
-- **Scalability Bottlenecks:** Cannot scale high-traffic modules (`exam-service`, `submission-service`) independently without scaling the entire application.
-- **Fault Propagation:** A failure in evaluation or notification delivery can stall or crash active exam-taking sessions.
-- **Security & Access Control Gaps:** Lack of centralized token validation, role enforcement, and header anti-spoofing across distributed endpoints.
-
-### 3. Functional Requirements
+### 2. Functional Requirements
 - **Authentication & User Lifecycle (`auth-service`):** Registration, login, HMAC-SHA512 JWT access/refresh token issuance, token validation, and logout.
 - **Student Management (`student-service`):** Student profile CRUD, admin registration approval workflow, and role-scoped profile access.
 - **Exam & Question Management (`exam-service`):** Exam creation, scheduling, publishing, and full question bank CRUD.
@@ -36,7 +31,7 @@ Traditional monolithic online examination systems suffer from tight coupling, si
 - **Result Management (`result-service`):** Score persistence, grade calculation, admin score overrides, and result publishing.
 - **Notifications (`notification-service`):** Event-driven in-app alerts, unread counts, read-status updates, and clearing notifications.
 
-### 4. Non-Functional Requirements
+### 3. Non-Functional Requirements
 - **Scalability & Load Balancing:** Independent horizontal scaling (`exam-service` on `8083`/`8093`, `student-service` on `8082`/`8092`) via Spring Cloud LoadBalancer (`lb://`).
 - **Service Discovery & Resilience:** Zero-hardcoded-host routing using Netflix Eureka Server (`8761`) and inter-service OpenFeign clients.
 - **Security:** Stateless JWT authentication, BCrypt password hashing, Gateway-level RBAC, CORS enforcement, and identity header sanitization.
