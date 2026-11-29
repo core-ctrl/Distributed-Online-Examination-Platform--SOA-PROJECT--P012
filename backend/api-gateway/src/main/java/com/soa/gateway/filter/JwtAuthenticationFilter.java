@@ -32,7 +32,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/validate",
             "/eureka",
             "/actuator",
-            "/info/instance"
+            "/info/instance",
+            "/swagger-ui",
+            "/v3/api-docs"
     );
 
     @Override
